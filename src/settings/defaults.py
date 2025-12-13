@@ -16,9 +16,18 @@ DEBUG = PROJECT_ENVIRONMENT == "development"
 if PROJECT_ENVIRONMENT == "development":
     ALLOWED_HOSTS = ["0.0.0.0", "localhost", "127.0.0.1", "testserver"]
 else:
-    # Production: Get hosts from environment variable, with Railway domain as default
-    env_hosts_str = config("ALLOWED_HOSTS", default="web-production-a739.up.railway.app")
-    ALLOWED_HOSTS = [s.strip() for s in env_hosts_str.split(",") if s.strip()]
+    # Production: Get hosts from environment variable
+    env_hosts_str = config("ALLOWED_HOSTS", default="")
+    
+    # If ALLOWED_HOSTS is explicitly set to "*", allow all hosts (for Railway debugging)
+    if env_hosts_str.strip() == "*":
+        ALLOWED_HOSTS = ["*"]
+    elif env_hosts_str:
+        # Use provided hosts
+        ALLOWED_HOSTS = [s.strip() for s in env_hosts_str.split(",") if s.strip()]
+    else:
+        # Default: Allow Railway domain
+        ALLOWED_HOSTS = ["web-production-a739.up.railway.app"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
