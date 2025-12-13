@@ -150,9 +150,9 @@ Or use an online generator: https://djecrety.ir/
 
 ## Troubleshooting
 
-### Healthcheck Failing / Service Unavailable
+### Service Unavailable
 
-If the healthcheck is failing, check the following:
+If the service is unavailable, check the following:
 
 1. **Check Railway Logs**: Go to your Railway project → Deployments → View Logs
    - Look for errors during startup

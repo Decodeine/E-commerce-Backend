@@ -1,16 +1,7 @@
-run:
-	docker compose up --detach --build
+# Docker commands removed - use Railway for deployment
+# For local development, use: python manage.py runserver
 
 test:
-	docker compose exec backend pytest tests -vv
+	pytest tests -vv
 
-stop:
-	docker compose down
-
-stop-and-clean:
-	docker compose down --rmi local --remove-orphans --volumes
-
-rebuild:
-	docker-compose up --build --force-recreate
-
-.PHONY: all run test stop clean rebuild
+.PHONY: test

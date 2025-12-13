@@ -86,7 +86,7 @@ WSGI_APPLICATION = "src.wsgi.application"
 
 # Database configuration
 if PROJECT_ENVIRONMENT == "production":
-    # PostgreSQL for production (Railway, Docker, etc.)
+    # PostgreSQL for production (Railway, etc.)
     # Railway provides both POSTGRES_* and PG* variables, prefer PG* format
     DATABASES = {
         "default": {
