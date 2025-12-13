@@ -12,15 +12,13 @@ SECRET_KEY = config("DJANGO_SECRET_KEY", default="django-insecure-change-this-in
 
 DEBUG = PROJECT_ENVIRONMENT == "development"
 
-ALLOWED_HOSTS = (
-    ["0.0.0.0", "localhost", "testserver"]
-    if PROJECT_ENVIRONMENT == "development"
-    else config(
-        "ALLOWED_HOSTS",
-        default="web-production-a739.up.railway.app,*.railway.app",
-        cast=lambda v: [s.strip() for s in v.split(",")]
-    )
-)
+# ALLOWED_HOSTS configuration
+if PROJECT_ENVIRONMENT == "development":
+    ALLOWED_HOSTS = ["0.0.0.0", "localhost", "127.0.0.1", "testserver"]
+else:
+    # Production: Get hosts from environment variable, with Railway domain as default
+    env_hosts_str = config("ALLOWED_HOSTS", default="web-production-a739.up.railway.app")
+    ALLOWED_HOSTS = [s.strip() for s in env_hosts_str.split(",") if s.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
