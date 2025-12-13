@@ -15,7 +15,11 @@ DEBUG = PROJECT_ENVIRONMENT == "development"
 ALLOWED_HOSTS = (
     ["0.0.0.0", "localhost", "testserver"]
     if PROJECT_ENVIRONMENT == "development"
-    else config("ALLOWED_HOSTS", cast=lambda v: [s.strip() for s in v.split(",")])
+    else config(
+        "ALLOWED_HOSTS",
+        default="web-production-a739.up.railway.app,*.railway.app",
+        cast=lambda v: [s.strip() for s in v.split(",")]
+    )
 )
 
 INSTALLED_APPS = [
