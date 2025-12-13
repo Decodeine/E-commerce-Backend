@@ -255,7 +255,7 @@ PAYSTACK_PUBLIC_KEY = config("PAYSTACK_PUBLIC_KEY")
 PAYSTACK_WEBHOOK_SECRET = config("PAYSTACK_WEBHOOK_SECRET", default=PAYSTACK_SECRET_KEY)
 
 # Frontend URL for callbacks
-FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000")
+FRONTEND_URL = config("FRONTEND_URL", default="https://e-commerce-frontend-lyart-seven.vercel.app")
 
 # Payment settings
 PAYMENT_SETTINGS = {
