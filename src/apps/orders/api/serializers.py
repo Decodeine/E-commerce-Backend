@@ -192,6 +192,17 @@ class SwapRequestSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'status', 'created_at', 'updated_at', 'final_value', 'admin_notes']
     
+    def validate_email(self, value):
+        """Validate email format"""
+        if value:
+            from django.core.validators import validate_email
+            from django.core.exceptions import ValidationError
+            try:
+                validate_email(value)
+            except ValidationError:
+                raise serializers.ValidationError('Enter a valid email address.')
+        return value
+    
     def validate(self, data):
         """Ensure email is provided if user is not authenticated"""
         request = self.context.get('request', None)
@@ -207,5 +218,14 @@ class SwapRequestSerializer(serializers.ModelSerializer):
         # If no user and no email, raise validation error
         if not user and not email:
             raise serializers.ValidationError({'email': 'Email is required when not logged in.'})
+        
+        # Validate email format if provided
+        if email:
+            from django.core.validators import validate_email
+            from django.core.exceptions import ValidationError
+            try:
+                validate_email(email)
+            except ValidationError:
+                raise serializers.ValidationError({'email': 'Enter a valid email address.'})
         
         return data
