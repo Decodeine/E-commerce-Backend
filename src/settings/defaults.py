@@ -261,9 +261,9 @@ REST_AUTH = {
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Paystack settings
-PAYSTACK_SECRET_KEY = config("PAYSTACK_SECRET_KEY")
-PAYSTACK_PUBLIC_KEY = config("PAYSTACK_PUBLIC_KEY")
-PAYSTACK_WEBHOOK_SECRET = config("PAYSTACK_WEBHOOK_SECRET", default=PAYSTACK_SECRET_KEY)
+PAYSTACK_SECRET_KEY = config("PAYSTACK_SECRET_KEY", default="")
+PAYSTACK_PUBLIC_KEY = config("PAYSTACK_PUBLIC_KEY", default="")
+PAYSTACK_WEBHOOK_SECRET = config("PAYSTACK_WEBHOOK_SECRET", default=PAYSTACK_SECRET_KEY if PAYSTACK_SECRET_KEY else "")
 
 # Frontend URL for callbacks
 FRONTEND_URL = config("FRONTEND_URL", default="https://e-commerce-frontend-lyart-seven.vercel.app")
@@ -304,9 +304,9 @@ if PROJECT_ENVIRONMENT == "production":
     STATICFILES_STORAGE = "src.storage_backends.StaticStorage"
     DEFAULT_FILE_STORAGE = "src.storage_backends.MediaStorage"
 
-    AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID")
-    AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY")
-    AWS_STORAGE_BUCKET_NAME = config("AWS_STORAGE_BUCKET_NAME")
+    AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID", default="")
+    AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY", default="")
+    AWS_STORAGE_BUCKET_NAME = config("AWS_STORAGE_BUCKET_NAME", default="")
     AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
     AWS_S3_OBJECT_PARAMETERS = {
         "CacheControl": "max-age=86400",
