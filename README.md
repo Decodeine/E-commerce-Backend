@@ -44,18 +44,31 @@ thanks to [Pillow](https://github.com/python-pillow/Pillow).
 
 ## Getting started
 
-The easiest way to get backend up and running is via
-[Docker](https://www.docker.com/). See
-[docs](https://docs.docker.com/get-started/) to get started. Once set up run
-the following command:
+### Local Development
 
-`make run`
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-This command takes care of populating products list with the sample data.
+2. Set up environment variables in a `.env` file (see Deployment section for example)
 
-It may take a while for the process to complete, as Docker needs to pull
-required dependencies. Once it is done, the application should be available
-at `http://localhost:8000`.
+3. Run migrations:
+   ```bash
+   python manage.py migrate
+   ```
+
+4. (Optional) Load sample data:
+   ```bash
+   python manage.py loaddata src/apps/products/gadget_fixtures.json
+   ```
+
+5. Start the development server:
+   ```bash
+   python manage.py runserver
+   ```
+
+The application will be available at `http://localhost:8000`.
 
 In order to use [Paystack payments](https://paystack.com/) one needs to create an
 account and obtain a pair of keys (available in the dashboard after signing in).
@@ -72,50 +85,39 @@ make test
 
 ## Deployment
 
-There is a production-ready Docker image `production.dockerfile` available.
+This backend is configured for deployment on [Railway](https://railway.app). See `RAILWAY_DEPLOYMENT.md` for detailed deployment instructions.
 
-It can be deployed in a Kubernetes cluster for example.
+### Environment Variables
 
-To build it manually:
-
-```shell
-docker build --file production.dockerfile .
-```
-
-To run this image, you need to set the environment correctly. You can use a `.env` file like this:
+For production deployment, you need to set the following environment variables:
 
 ```dotenv
 PROJECT_ENVIRONMENT=production
 
 # Django settings
-
-DJANGO_SECRET_KEY="f41z(gp#mm7ktjo1bfux-n*0!mlti$9d1@k_sws@&kl*@tfi21"
+DJANGO_SECRET_KEY="your-secret-key-here"
 DJANGO_SETTINGS_MODULE=src.settings.defaults
 
-# Database settings
-
-POSTGRES_DB=
-POSTGRES_USER=
-POSTGRES_PASSWORD=
-POSTGRES_HOST=
-POSTGRES_PORT=5432
+# Database settings (Railway provides these automatically)
+PGDATABASE=
+PGUSER=
+PGPASSWORD=
+PGHOST=
+PGPORT=5432
 
 # Paystack
-
 PAYSTACK_SECRET_KEY=
 PAYSTACK_PUBLIC_KEY=
 
-# AWS
-
+# AWS (for static/media files)
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 AWS_STORAGE_BUCKET_NAME=
-```
 
-You can then run the image like this:
-
-```shell
-docker run --env-file .env -d <image-name>
+# CORS
+CORS_ALLOWED_ORIGINS=https://your-frontend-url.com
+FRONTEND_URL=https://your-frontend-url.com
+ALLOWED_HOSTS=your-app-name.railway.app,*.railway.app
 ```
 
 ## 🎯 Production Status

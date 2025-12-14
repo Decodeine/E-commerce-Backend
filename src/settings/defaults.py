@@ -6,17 +6,28 @@ from decimal import Decimal
 
 BASE_DIR = Path(__file__).parents[1]
 
-PROJECT_ENVIRONMENT = config("PROJECT_ENVIRONMENT")
+PROJECT_ENVIRONMENT = config("PROJECT_ENVIRONMENT", default="development")
 
-SECRET_KEY = config("DJANGO_SECRET_KEY")
+SECRET_KEY = config("DJANGO_SECRET_KEY", default="django-insecure-change-this-in-production")
 
 DEBUG = PROJECT_ENVIRONMENT == "development"
 
-ALLOWED_HOSTS = (
-    ["0.0.0.0", "localhost", "testserver"]
-    if PROJECT_ENVIRONMENT == "development"
-    else config("ALLOWED_HOSTS", cast=lambda v: [s.strip() for s in v.split(",")])
-)
+# ALLOWED_HOSTS configuration
+if PROJECT_ENVIRONMENT == "development":
+    ALLOWED_HOSTS = ["0.0.0.0", "localhost", "127.0.0.1", "testserver"]
+else:
+    # Production: Get hosts from environment variable
+    env_hosts_str = config("ALLOWED_HOSTS", default="")
+    
+    # If ALLOWED_HOSTS is explicitly set to "*", allow all hosts (for Railway debugging)
+    if env_hosts_str.strip() == "*":
+        ALLOWED_HOSTS = ["*"]
+    elif env_hosts_str:
+        # Use provided hosts
+        ALLOWED_HOSTS = [s.strip() for s in env_hosts_str.split(",") if s.strip()]
+    else:
+        # Default: Allow Railway domain
+        ALLOWED_HOSTS = ["web-production-a739.up.railway.app"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -84,24 +95,28 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "src.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# Database configuration
+if PROJECT_ENVIRONMENT == "production":
+    # PostgreSQL for production (Railway, etc.)
+    # Railway provides both POSTGRES_* and PG* variables, prefer PG* format
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": config("PGDATABASE", default=config("POSTGRES_DB", default="railway")),
+            "USER": config("PGUSER", default=config("POSTGRES_USER", default="postgres")),
+            "PASSWORD": config("PGPASSWORD", default=config("POSTGRES_PASSWORD", default="")),
+            "HOST": config("PGHOST", default=config("POSTGRES_HOST", default="localhost")),
+            "PORT": config("PGPORT", default=config("POSTGRES_PORT", default="5432")),
+        }
     }
-}
-
-# PostgreSQL config for production/docker
-# DATABASES = {
-#     "default": {
-#         "ENGINE": "django.db.backends.postgresql",
-#         "NAME": config("POSTGRES_DB"),
-#         "USER": config("POSTGRES_USER"),
-#         "PASSWORD": config("POSTGRES_PASSWORD"),
-#         "HOST": config("POSTGRES_HOST"),
-#         "PORT": config("POSTGRES_PORT"),
-#     }
-# }
+else:
+    # SQLite for development
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -132,7 +147,18 @@ USE_TZ = True
 
 TAGGIT_CASE_INSENSITIVE = True
 
-CORS_ORIGIN_ALLOW_ALL = True
+# CORS settings
+if PROJECT_ENVIRONMENT == "production":
+    # In production, only allow specific frontend URL
+    CORS_ALLOWED_ORIGINS = config(
+        "CORS_ALLOWED_ORIGINS",
+        default="https://e-commerce-frontend-lyart-seven.vercel.app",
+        cast=lambda v: [s.strip() for s in v.split(",")],
+    )
+    CORS_ORIGIN_ALLOW_ALL = False
+else:
+    # In development, allow all origins
+    CORS_ORIGIN_ALLOW_ALL = True
 
 # authentication related stuff
 AUTH_USER_MODEL = "accounts.CustomUser"
@@ -235,12 +261,12 @@ REST_AUTH = {
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Paystack settings
-PAYSTACK_SECRET_KEY = config("PAYSTACK_SECRET_KEY")
-PAYSTACK_PUBLIC_KEY = config("PAYSTACK_PUBLIC_KEY")
-PAYSTACK_WEBHOOK_SECRET = config("PAYSTACK_WEBHOOK_SECRET", default=PAYSTACK_SECRET_KEY)
+PAYSTACK_SECRET_KEY = config("PAYSTACK_SECRET_KEY", default="")
+PAYSTACK_PUBLIC_KEY = config("PAYSTACK_PUBLIC_KEY", default="")
+PAYSTACK_WEBHOOK_SECRET = config("PAYSTACK_WEBHOOK_SECRET", default=PAYSTACK_SECRET_KEY if PAYSTACK_SECRET_KEY else "")
 
 # Frontend URL for callbacks
-FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000")
+FRONTEND_URL = config("FRONTEND_URL", default="https://e-commerce-frontend-lyart-seven.vercel.app")
 
 # Payment settings
 PAYMENT_SETTINGS = {
@@ -278,9 +304,9 @@ if PROJECT_ENVIRONMENT == "production":
     STATICFILES_STORAGE = "src.storage_backends.StaticStorage"
     DEFAULT_FILE_STORAGE = "src.storage_backends.MediaStorage"
 
-    AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID")
-    AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY")
-    AWS_STORAGE_BUCKET_NAME = config("AWS_STORAGE_BUCKET_NAME")
+    AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID", default="")
+    AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY", default="")
+    AWS_STORAGE_BUCKET_NAME = config("AWS_STORAGE_BUCKET_NAME", default="")
     AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
     AWS_S3_OBJECT_PARAMETERS = {
         "CacheControl": "max-age=86400",
